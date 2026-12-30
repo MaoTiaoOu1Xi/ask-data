@@ -1,0 +1,12 @@
+.env
+.venv/
+__pycache__/
+*.log
+main.py.bak-*
+README.md.bak-*
+static.bak-*/
+.env.*
+!.env.example
+*.bak*
+*.pyc
+init_demo.local.sql
