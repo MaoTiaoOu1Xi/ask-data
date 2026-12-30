@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>智能问数</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <main>
+    <div class="title-row"><h1>智能问数</h1><span id="healthBadge" class="health-badge checking">正在检查服务...</span><button id="healthRecheckBtn" class="secondary health-recheck" type="button" title="重新检查服务状态">重新检查</button></div>
+    <p class="hint">用中文提问，大模型生成 SQL，结果用表格显示。也可以手动输入 SQL。按 Enter 提交，Shift+Enter 换行；点击结果表头可以排序。</p>
+    <section>
+      <label for="question">中文提问</label>
+      <textarea id="question" rows="3">查询所有用户的姓名和年龄</textarea>
+      <button id="askBtn" onclick="ask()">提问</button>
+      <span id="queryStatus" class="status"></span>
+    </section>
+    <section>
+      <label for="sql">手动输入 SQL</label>
+      <textarea id="sql" rows="3">SELECT id, name, age, dept_id FROM user</textarea>
+      <button id="runBtn" class="secondary" onclick="run()">执行</button>
+      <p class="reset-line"><button id="resetInputsBtn" class="secondary" type="button">恢复默认输入</button> <span class="count">把两个输入框恢复成页面刚打开时的默认文字，不执行查询</span></p>
+      <div class="examples"><span class="count">示例查询：</span>
+        <button type="button" class="example-btn" data-sql="SELECT id, name, age, dept_id FROM user">全部用户</button>
+        <button type="button" class="example-btn" data-sql="SELECT name, age FROM user WHERE age >= 21">年龄不小于 21 的用户</button>
+        <button type="button" class="example-btn" data-sql="SELECT user.name, user.age, department.name AS 部门名称 FROM user LEFT JOIN department ON user.dept_id = department.id">用户和所在部门</button>
+        <button type="button" class="example-btn" data-sql="SELECT department.name AS 部门名称, COUNT(*) AS 用户数 FROM user LEFT JOIN department ON user.dept_id = department.id GROUP BY department.id, department.name">各部门用户数</button>
+      </div>
+    </section>
+    <section>
+      <div class="sql-head"><h2>本次 SQL</h2><button id="copyBtn" class="secondary" type="button">复制 SQL</button><span id="copyTip" class="tip"></span></div>
+      <pre id="shown">还没有执行</pre>
+    </section>
+    <section>
+      <h2>结果 <span id="count" class="count"></span> <span id="elapsed" class="count"></span></h2>
+      <p class="export-line"><button id="exportBtn" class="secondary" type="button">导出 CSV</button> <span id="exportTip" class="tip"></span></p>
+      <p id="filterLine" class="filter-line" hidden><label for="filterInput">筛选结果</label><input id="filterInput" type="search" placeholder="输入文字，只显示包含它的行"></p>
+      <div id="result" class="empty">结果会显示在这里</div>
+      <p id="retryLine" class="retry-line" hidden><button id="retryBtn" class="secondary" type="button">重试</button> <span class="count">重新执行刚才那次提问或 SQL</span></p>
+      <div id="pager" class="pager" hidden>
+        <button id="prevBtn" class="secondary" type="button">上一页</button>
+        <span id="pageInfo">第 1 页 / 共 1 页</span>
+        <span id="pageRange" class="count"></span>
+        <button id="nextBtn" class="secondary" type="button">下一页</button>
+        <label for="pageSize" class="page-size-label">每页</label>
+        <select id="pageSize"><option value="5">5</option><option value="10" selected>10</option><option value="20">20</option></select>
+        <span>条</span>
+      </div>
+      <div id="chart" class="chart" hidden></div>
+      <p id="chartToggleLine" class="chart-toggle-line" hidden><button id="chartToggle" class="secondary" type="button">隐藏柱状图</button></p>
+    </section>
+    <section>
+      <div class="history-head"><h2>最近查询 <span class="count">最多保留 5 条，点击一条可重新执行</span></h2><button id="clearHistoryBtn" class="secondary" type="button" hidden>清空记录</button></div>
+      <ul id="history"><li class="empty">还没有查询记录</li></ul>
+    </section>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>
